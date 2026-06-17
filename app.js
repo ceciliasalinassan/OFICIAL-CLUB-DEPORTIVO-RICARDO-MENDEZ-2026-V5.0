@@ -3124,3 +3124,102 @@ document.addEventListener('DOMContentLoaded',()=>{setTimeout(finalRunAll,700);se
   window.addEventListener('resize',()=>setTimeout(ensureSideButtons,120));
   window.rmRevisarBotonesYMusica = run;
 })();
+
+
+/* =========================================================
+   ORDEN FINAL BOTONES / RELOJ / FOTOS
+   - Botones ya no van al costado.
+   - Música, Facebook/Instagram y reloj separados.
+   - Noticias y fotos con mismo tamaño.
+========================================================= */
+(function(){
+  if(window.__RM_ORDEN_BOTONES_RELOJ_FOTOS__) return;
+  window.__RM_ORDEN_BOTONES_RELOJ_FOTOS__ = true;
+
+  function ensureSideButtonsTop(){
+    let box = document.getElementById('rmSideButtons');
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'rmSideButtons';
+      box.className = 'rm-side-buttons';
+      box.innerHTML = `
+        <a href="#historyPrincipalSection" title="Historia">🏠</a>
+        <a href="#presidentsHistorySection" title="Presidentes">👥</a>
+        <a href="#directivaPublicSection" title="Directiva">🛡️</a>
+        <a href="#fixture" title="Fixture">📅</a>
+        <a href="#standings" title="Posiciones">📊</a>
+        <a href="#seriesRankingSection" title="Ranking">🏆</a>
+        <a href="#memberSection" title="Hazte Socio">🤝</a>
+        <a href="#sponsorsBottomSection" title="Auspiciadores">⭐</a>
+        <a href="admin.html" title="Admin">⚙️</a>`;
+      document.body.appendChild(box);
+    }
+    box.classList.add('rm-top-quick-buttons');
+    box.style.display = 'flex';
+    box.style.visibility = 'visible';
+    box.style.opacity = '1';
+    box.style.pointerEvents = 'auto';
+  }
+
+  function fixTopControls(){
+    const music = document.getElementById('topMusicPlayer');
+    const social = document.getElementById('topSocialButtons');
+    const clock = document.getElementById('topDateClock');
+
+    if(music) music.classList.add('rm-music-fixed-final');
+    if(social) social.classList.add('rm-social-fixed-final');
+    if(clock) clock.classList.add('rm-clock-under-social-final');
+  }
+
+  function equalNewsAndPhotos(){
+    document.querySelectorAll(
+      '.news-card,.noticia-card,.card-news,.gallery-card,.photo-card,.gallery-item,.galeria-card,.galeria-item,[class*="news-card"],[class*="photo-card"],[class*="gallery-card"]'
+    ).forEach(el=>{
+      el.classList.add('rm-equal-media-card');
+    });
+
+    document.querySelectorAll(
+      '.news-card img,.noticia-card img,.card-news img,.gallery-card img,.photo-card img,.gallery-item img,.galeria-card img,.galeria-item img,[class*="news-card"] img,[class*="photo-card"] img,[class*="gallery-card"] img'
+    ).forEach(img=>{
+      img.classList.add('rm-equal-media-img');
+    });
+
+    document.querySelectorAll(
+      '.news-grid,.noticias-grid,.gallery-grid,.galeria-grid,.photos-grid,.photo-grid,[class*="news-grid"],[class*="gallery-grid"]'
+    ).forEach(grid=>{
+      grid.classList.add('rm-equal-media-grid');
+    });
+  }
+
+  function removeLeftSpace(){
+    document.documentElement.classList.add('rm-no-left-bar-final');
+    document.body.classList.add('rm-no-left-bar-final');
+    const main = document.querySelector('main');
+    if(main) main.classList.add('rm-no-left-bar-final');
+  }
+
+  function run(){
+    ensureSideButtonsTop();
+    fixTopControls();
+    equalNewsAndPhotos();
+    removeLeftSpace();
+  }
+
+  if(typeof renderPublic === 'function'){
+    const old = renderPublic;
+    renderPublic = function(){
+      const r = old.apply(this, arguments);
+      setTimeout(run, 120);
+      setTimeout(run, 800);
+      return r;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    setTimeout(run, 150);
+    setTimeout(run, 900);
+    setTimeout(run, 2200);
+  });
+
+  window.addEventListener('resize', ()=>setTimeout(run, 120));
+})();
